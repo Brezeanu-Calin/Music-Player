@@ -59,7 +59,9 @@ void EqualiserView::setupKnob(juce::Slider& knob, double minimum, double maximum
                               double defaultValue)
 {
     addAndMakeVisible(knob);
-    knob.setSliderStyle(juce::Slider::RotaryVerticalDrag);
+    knob.setSliderStyle(juce::Slider::Rotary);
+    knob.setRepaintsOnMouseActivity(true);
+    knob.setMouseCursor(juce::MouseCursor::PointingHandCursor);
     knob.setTextBoxStyle(juce::Slider::TextBoxBelow, false, 64, 18);
     knob.setRange(minimum, maximum, 0.1);
     knob.setSkewFactorFromMidPoint(middle);
@@ -188,7 +190,7 @@ void EqualiserView::resized()
 
     area.removeFromTop(6);
 
-    auto controls = area.removeFromBottom(114);
+    auto controls = area.removeFromBottom(126);
     const auto knobWidth = controls.getWidth() / 14;
 
     lowCutArea = controls.removeFromLeft(knobWidth);

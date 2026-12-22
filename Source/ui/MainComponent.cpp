@@ -269,7 +269,7 @@ void MainComponent::resized()
     const auto transportArea = area.removeFromBottom(92);
     transportBar.setBounds(transportArea);
     titleLabel.setBounds(transportArea.withTrimmedTop(28).withWidth(getWidth() / 2 - 144).reduced(12, 0));
-    equaliserView.setBounds(area.removeFromBottom(316));
+    equaliserView.setBounds(area.removeFromBottom(328));
     sidebar.setBounds(area.removeFromLeft(220));
     playlistView.setBounds(area);
 }

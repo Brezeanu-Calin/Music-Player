@@ -74,7 +74,7 @@ void NeonLookAndFeel::drawLinearSlider(juce::Graphics& g, int x, int y, int widt
 void NeonLookAndFeel::drawRotarySlider(juce::Graphics& g, int x, int y, int width, int height,
                                        float proportion, float startAngle, float endAngle, juce::Slider& slider)
 {
-    const auto area = juce::Rectangle<int>(x, y, width, height).toFloat().reduced(6.0f);
+    const auto area = juce::Rectangle<int>(x, y, width, height).toFloat().reduced(9.0f);
     const auto radius = juce::jmin(area.getWidth(), area.getHeight()) * 0.5f;
     const auto centre = area.getCentre();
     const auto angle = startAngle + proportion * (endAngle - startAngle);
@@ -94,8 +94,12 @@ void NeonLookAndFeel::drawRotarySlider(juce::Graphics& g, int x, int y, int widt
         Theme::drawGlowingLine(g, value, Theme::accent, 3.0f);
     }
 
-    const auto tip = centre.getPointOnCircumference(radius - 6.0f, angle);
-    const auto base = centre.getPointOnCircumference(radius * 0.3f, angle);
+    const auto ballCentre = centre.getPointOnCircumference(radius, angle);
+    const auto ballRadius = slider.isMouseOverOrDragging() ? 8.0f : 6.5f;
+    const auto ball = juce::Rectangle<float>(ballRadius * 2.0f, ballRadius * 2.0f).withCentre(ballCentre);
+
+    g.setColour(Theme::accent.withAlpha(0.25f));
+    g.fillEllipse(ball.expanded(3.0f));
     g.setColour(Theme::text);
-    g.drawLine({ base, tip }, 2.0f);
+    g.fillEllipse(ball);
 }
