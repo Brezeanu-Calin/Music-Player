@@ -29,7 +29,7 @@ class MusicPlayerApplication final : public juce::JUCEApplication
 {
 public:
     const juce::String getApplicationName() override { return "Music Player"; }
-    const juce::String getApplicationVersion() override { return "0.1.0"; }
+    const juce::String getApplicationVersion() override { return "1.0.0"; }
 
     void initialise(const juce::String&) override
     {
