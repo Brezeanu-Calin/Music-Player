@@ -21,11 +21,17 @@ juce_add_gui_app(MusicPlayer
 target_sources(MusicPlayer
     PRIVATE
         Source/Main.cpp
+        Source/audio/EqFilters.cpp
+        Source/audio/EqSettings.cpp
+        Source/audio/Equaliser.cpp
         Source/audio/PlayerEngine.cpp
+        Source/audio/SpectrumAnalyser.cpp
         Source/library/Library.cpp
         Source/library/LibraryStore.cpp
         Source/library/PlayQueue.cpp
         Source/ui/Dialogs.cpp
+        Source/ui/EqGraph.cpp
+        Source/ui/EqualiserView.cpp
         Source/ui/MainComponent.cpp
         Source/ui/PlaylistSidebar.cpp
         Source/ui/PlaylistView.cpp
@@ -37,6 +43,7 @@ target_link_libraries(MusicPlayer
     PRIVATE
         juce::juce_audio_devices
         juce::juce_audio_formats
+        juce::juce_dsp
         juce::juce_gui_basics
     PUBLIC
         juce::juce_recommended_config_flags
@@ -46,9 +53,13 @@ juce_add_console_app(MusicPlayerTests)
 
 target_sources(MusicPlayerTests
     PRIVATE
+        Source/audio/EqFilters.cpp
+        Source/audio/EqSettings.cpp
+        Source/audio/Equaliser.cpp
         Source/library/Library.cpp
         Source/library/LibraryStore.cpp
         Source/library/PlayQueue.cpp
+        Tests/EqualiserTests.cpp
         Tests/LibraryTests.cpp
         Tests/PlayQueueTests.cpp)
 
@@ -56,7 +67,8 @@ target_include_directories(MusicPlayerTests PRIVATE Source)
 
 target_link_libraries(MusicPlayerTests
     PRIVATE
-        juce::juce_core
+        juce::juce_audio_basics
+        juce::juce_dsp
     PUBLIC
         juce::juce_recommended_config_flags
         juce::juce_recommended_warning_flags)

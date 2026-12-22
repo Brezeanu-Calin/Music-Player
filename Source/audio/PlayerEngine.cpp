@@ -5,7 +5,7 @@ PlayerEngine::PlayerEngine()
 	formatManager.registerBasicFormats();
 	readAheadThread.startThread();
 	transport.addChangeListener(this);
-	sourcePlayer.setSource(&transport);
+	sourcePlayer.setSource(&analyser);
 
 	deviceManager.initialiseWithDefaultDevices(0, 2);
 	deviceManager.addAudioCallback(&sourcePlayer);
@@ -70,12 +70,22 @@ double PlayerEngine::getLength() const
 
 void PlayerEngine::setVolume(float newVolume)
 {
-	transport.setGain(newVolume);
+	sourcePlayer.setGain(newVolume);
 }
 
 float PlayerEngine::getVolume() const
 {
-	return transport.getGain();
+	return sourcePlayer.getGain();
+}
+
+void PlayerEngine::setEqSettings(const EqSettings& settings)
+{
+	equaliser.setSettings(settings);
+}
+
+const SpectrumAnalyser::Bars& PlayerEngine::updateSpectrum()
+{
+	return analyser.updateBars();
 }
 
 void PlayerEngine::changeListenerCallback(juce::ChangeBroadcaster*)

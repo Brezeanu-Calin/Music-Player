@@ -1,5 +1,6 @@
 #pragma once
 
+#include "EqualiserView.h"
 #include "PlaylistSidebar.h"
 #include "PlaylistView.h"
 #include "TransportBar.h"
@@ -59,6 +60,7 @@ private:
 
     PlaylistSidebar sidebar{ library };
     PlaylistView playlistView{ library };
+    EqualiserView equaliserView{ engine };
     TransportBar transportBar{ engine };
     juce::Label titleLabel;
 

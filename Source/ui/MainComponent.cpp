@@ -17,6 +17,7 @@ MainComponent::MainComponent()
 {
     addAndMakeVisible(sidebar);
     addAndMakeVisible(playlistView);
+    addAndMakeVisible(equaliserView);
     addAndMakeVisible(titleLabel);
     addAndMakeVisible(transportBar);
 
@@ -34,6 +35,7 @@ MainComponent::MainComponent()
     playlistView.onRemoveClicked = [this](int row) { removeTrack(row); };
     playlistView.onMoveClicked = [this](int fromRow, int toRow) { moveTrack(fromRow, toRow); };
     playlistView.onFilesDropped = [this](const juce::Array<juce::File>& files) { addFiles(files); };
+    equaliserView.onSettingsChanged = [this](const EqSettings& eq) { engine.setEqSettings(eq); };
     transportBar.onPreviousClicked = [this] { playPrevious(); };
     transportBar.onNextClicked = [this] { playNext(); };
     transportBar.onShuffleClicked = [this] { toggleShuffle(); };
@@ -49,7 +51,7 @@ MainComponent::MainComponent()
     restoreSession();
 
     setWantsKeyboardFocus(true);
-    setSize(1000, 640);
+    setSize(1000, 760);
 }
 
 MainComponent::~MainComponent()
@@ -60,6 +62,7 @@ MainComponent::~MainComponent()
 void MainComponent::restoreSession()
 {
     transportBar.setVolume(settings.getDoubleValue("volume", 0.7));
+    equaliserView.setSettings(EqSettings::fromString(settings.getValue("equaliser")));
 
     queue.setShuffled(settings.getBoolValue("shuffle"));
     queue.setRepeatMode(static_cast<RepeatMode>(juce::jlimit(0, 2, settings.getIntValue("repeat"))));
@@ -81,6 +84,7 @@ void MainComponent::restoreSession()
 void MainComponent::saveSession()
 {
     settings.setValue("volume", engine.getVolume());
+    settings.setValue("equaliser", equaliserView.getSettings().toString());
     settings.setValue("shuffle", queue.isShuffled());
     settings.setValue("repeat", static_cast<int>(queue.getRepeatMode()));
     settings.setValue("playlist", playingPlaylist >= 0 ? playingPlaylist : currentPlaylist);
@@ -259,6 +263,7 @@ void MainComponent::resized()
 
     transportBar.setBounds(area.removeFromBottom(64));
     titleLabel.setBounds(area.removeFromBottom(32).reduced(12, 0));
+    equaliserView.setBounds(area.removeFromBottom(270));
     sidebar.setBounds(area.removeFromLeft(220));
     playlistView.setBounds(area);
 }

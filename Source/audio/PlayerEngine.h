@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Equaliser.h"
+#include "SpectrumAnalyser.h"
 #include <juce_audio_devices/juce_audio_devices.h>
 #include <juce_audio_formats/juce_audio_formats.h>
 
@@ -22,6 +24,8 @@ public:
 
     void setVolume(float newVolume);
     float getVolume() const;
+    void setEqSettings(const EqSettings& settings);
+    const SpectrumAnalyser::Bars& updateSpectrum();
 
     std::function<void()> onStateChanged;
     std::function<void()> onTrackFinished;
@@ -35,6 +39,8 @@ private:
 
     std::unique_ptr<juce::AudioFormatReaderSource> readerSource;
     juce::AudioTransportSource transport;
+    Equaliser equaliser{ transport };
+    SpectrumAnalyser analyser{ equaliser };
     juce::AudioSourcePlayer sourcePlayer;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(PlayerEngine)
