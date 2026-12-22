@@ -1,10 +1,5 @@
 #include "TransportBar.h"
-
-static juce::String formatTime(double seconds)
-{
-    const auto total = static_cast<int>(seconds);
-    return juce::String(total / 60) + ":" + juce::String(total % 60).paddedLeft('0', 2);
-}
+#include "FormatTime.h"
 
 TransportBar::TransportBar(PlayerEngine& playerEngine)
     : engine(playerEngine)
@@ -59,4 +54,4 @@ void TransportBar::resized()
     volumeSlider.setBounds(area.removeFromRight(140));
     timeLabel.setBounds(area.removeFromRight(110));
     positionSlider.setBounds(area.reduced(12, 0));
-}
+}

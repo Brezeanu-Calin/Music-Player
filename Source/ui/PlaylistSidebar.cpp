@@ -60,3 +60,14 @@ void PlaylistSidebar::resized()
     area.removeFromBottom(12);
     list.setBounds(area);
 }
+
+void PlaylistSidebar::listBoxItemClicked(int row, const juce::MouseEvent& event)
+{
+    if (!event.mods.isPopupMenu())
+        return;
+
+    juce::PopupMenu menu;
+    menu.addItem("Rename", [this, row] { onRenameClicked(row); });
+    menu.addItem("Delete", [this, row] { onDeleteClicked(row); });
+    menu.showMenuAsync(juce::PopupMenu::Options());
+}

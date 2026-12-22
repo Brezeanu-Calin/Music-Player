@@ -1,4 +1,5 @@
 #include "MainComponent.h"
+#include "Dialogs.h"
 
 MainComponent::MainComponent()
 {
@@ -15,6 +16,12 @@ MainComponent::MainComponent()
     sidebar.onAddClicked = [this] { addPlaylist(); };
     playlistView.onAddClicked = [this] { chooseFiles(); };
     playlistView.onTrackChosen = [this](int row) { playTrack(row); };
+    sidebar.onRenameClicked = [this](int index) { renamePlaylist(index); };
+    sidebar.onDeleteClicked = [this](int index) { deletePlaylist(index); };
+    playlistView.onEditClicked = [this](int row) { editTrack(row); };
+    playlistView.onRemoveClicked = [this](int row) { removeTrack(row); };
+    playlistView.onMoveClicked = [this](int fromRow, int toRow) { moveTrack(fromRow, toRow); };
+    playlistView.onFilesDropped = [this](const juce::Array<juce::File>& files) { addFiles(files); };
     engine.onStateChanged = [this] { transportBar.refresh(); };
 
     if (library.getPlaylists().empty())
@@ -65,7 +72,8 @@ void MainComponent::addFiles(const juce::Array<juce::File>& files)
     for (const auto& file : files)
         library.addTrack(currentPlaylist, { file.getFullPathName(),
                                             file.getFileNameWithoutExtension(),
-                                            {} });
+                                            {},
+                                            engine.readLength(file) });
 
     saveLibrary();
     playlistView.refresh();
@@ -73,8 +81,7 @@ void MainComponent::addFiles(const juce::Array<juce::File>& files)
 
 void MainComponent::playTrack(int row)
 {
-    const auto& playlist = library.getPlaylists()[static_cast<size_t>(currentPlaylist)];
-    const auto* track = library.findTrack(playlist.trackPaths[static_cast<size_t>(row)]);
+    const auto* track = getTrack(row);
 
     if (track == nullptr)
         return;
@@ -125,4 +132,80 @@ void MainComponent::resized()
     titleLabel.setBounds(area.removeFromBottom(32).reduced(12, 0));
     sidebar.setBounds(area.removeFromLeft(220));
     playlistView.setBounds(area);
+}
+
+const Track* MainComponent::getTrack(int row) const
+{
+    if (!juce::isPositiveAndBelow(currentPlaylist, library.getPlaylists().size()))
+        return nullptr;
+
+    const auto& paths = library.getPlaylists()[static_cast<size_t>(currentPlaylist)].trackPaths;
+
+    if (!juce::isPositiveAndBelow(row, paths.size()))
+        return nullptr;
+
+    return library.findTrack(paths[static_cast<size_t>(row)]);
+}
+
+void MainComponent::renamePlaylist(int index)
+{
+    const auto name = library.getPlaylists()[static_cast<size_t>(index)].name;
+
+    askForText("Rename playlist", { { "Name", name } }, [this, index](const juce::StringArray& values)
+        {
+            library.renamePlaylist(index, values[0]);
+            saveLibrary();
+            sidebar.refresh();
+            playlistView.refresh();
+        });
+}
+
+void MainComponent::deletePlaylist(int index)
+{
+    const auto name = library.getPlaylists()[static_cast<size_t>(index)].name;
+
+    askForConfirmation("Delete playlist", "Delete \"" + name + "\"? Your MP3 files stay on disk.", [this, index]
+        {
+            library.removePlaylist(index);
+
+            if (library.getPlaylists().empty())
+                library.addPlaylist("Playlist 1");
+
+            saveLibrary();
+            sidebar.refresh();
+            sidebar.select(0);
+            showPlaylist(0);
+        });
+}
+
+void MainComponent::editTrack(int row)
+{
+    const auto* track = getTrack(row);
+
+    if (track == nullptr)
+        return;
+
+    const auto path = track->path;
+
+    askForText("Edit track", { { "Title", track->title }, { "Artist", track->artist } },
+        [this, path](const juce::StringArray& values)
+        {
+            library.updateTrack(path, values[0], values[1]);
+            saveLibrary();
+            playlistView.refresh();
+        });
+}
+
+void MainComponent::removeTrack(int row)
+{
+    library.removeTrack(currentPlaylist, row);
+    saveLibrary();
+    playlistView.refresh();
+}
+
+void MainComponent::moveTrack(int fromRow, int toRow)
+{
+    library.moveTrack(currentPlaylist, fromRow, toRow);
+    saveLibrary();
+    playlistView.refresh();
 }

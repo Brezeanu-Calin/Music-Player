@@ -19,9 +19,15 @@ public:
 private:
     void showPlaylist(int playlistIndex);
     void addPlaylist();
+    void renamePlaylist(int index);
+    void deletePlaylist(int index);
     void chooseFiles();
     void addFiles(const juce::Array<juce::File>& files);
     void playTrack(int row);
+    void editTrack(int row);
+    void removeTrack(int row);
+    void moveTrack(int fromRow, int toRow);
+    const Track* getTrack(int row) const;
     void saveLibrary();
 
     LibraryStore store{ LibraryStore::getDefaultFile() };

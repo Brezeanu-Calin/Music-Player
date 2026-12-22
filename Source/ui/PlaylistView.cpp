@@ -1,4 +1,5 @@
 #include "PlaylistView.h"
+#include "FormatTime.h"
 
 PlaylistView::PlaylistView(const Library& libraryToShow)
     : library(libraryToShow)
@@ -70,10 +71,12 @@ void PlaylistView::paintListBoxItem(int row, juce::Graphics& g, int width, int h
 
     g.setFont(juce::FontOptions(16.0f));
     g.setColour(juce::Colours::grey);
+    g.drawText(formatTime(track->lengthInSeconds), area.removeFromRight(60), juce::Justification::centredRight);
     g.drawText(juce::String(row + 1), area.removeFromLeft(36), juce::Justification::centredLeft);
     g.drawText(track->artist, area.removeFromRight(width / 3), juce::Justification::centredRight);
 
-    g.setColour(juce::Colours::white);
+    const auto exists = juce::File(track->path).existsAsFile();
+    g.setColour(exists ? juce::Colours::white : juce::Colours::dimgrey);
     g.drawText(track->title, area, juce::Justification::centredLeft);
 }
 
@@ -93,4 +96,39 @@ void PlaylistView::resized()
 
     area.removeFromTop(12);
     list.setBounds(area);
+}
+
+void PlaylistView::listBoxItemClicked(int row, const juce::MouseEvent& event)
+{
+    if (!event.mods.isPopupMenu())
+        return;
+
+    juce::PopupMenu menu;
+    menu.addItem("Edit title and artist", [this, row] { onEditClicked(row); });
+    menu.addItem("Move up", row > 0, false, [this, row] { onMoveClicked(row, row - 1); });
+    menu.addItem("Move down", row < getNumRows() - 1, false, [this, row] { onMoveClicked(row, row + 1); });
+    menu.addSeparator();
+    menu.addItem("Remove from playlist", [this, row] { onRemoveClicked(row); });
+    menu.showMenuAsync(juce::PopupMenu::Options());
+}
+
+bool PlaylistView::isInterestedInFileDrag(const juce::StringArray& paths)
+{
+    for (const auto& path : paths)
+        if (path.endsWithIgnoreCase(".mp3"))
+            return true;
+
+    return false;
+}
+
+void PlaylistView::filesDropped(const juce::StringArray& paths, int, int)
+{
+    juce::Array<juce::File> files;
+
+    for (const auto& path : paths)
+        if (path.endsWithIgnoreCase(".mp3"))
+            files.add(juce::File(path));
+
+    if (onFilesDropped != nullptr)
+        onFilesDropped(files);
 }

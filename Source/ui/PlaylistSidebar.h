@@ -15,11 +15,14 @@ public:
 
     std::function<void(int)> onPlaylistSelected;
     std::function<void()> onAddClicked;
+    std::function<void(int)> onRenameClicked;
+    std::function<void(int)> onDeleteClicked;
 
 private:
     int getNumRows() override;
     void paintListBoxItem(int row, juce::Graphics& g, int width, int height, bool selected) override;
     void selectedRowsChanged(int lastRowSelected) override;
+    void listBoxItemClicked(int row, const juce::MouseEvent& event) override;
 
     const Library& library;
 

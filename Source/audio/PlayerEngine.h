@@ -10,6 +10,7 @@ public:
     ~PlayerEngine() override;
 
     bool loadFile(const juce::File& file);
+    double readLength(const juce::File& file);
 
     void play();
     void pause();
@@ -35,4 +36,4 @@ private:
     juce::AudioSourcePlayer sourcePlayer;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(PlayerEngine)
-};
+};

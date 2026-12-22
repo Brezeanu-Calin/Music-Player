@@ -78,3 +78,13 @@ void PlayerEngine::changeListenerCallback(juce::ChangeBroadcaster* source)
 	if (onStateChanged != nullptr)
 		onStateChanged();
 }
+
+double PlayerEngine::readLength(const juce::File& file)
+{
+    const std::unique_ptr<juce::AudioFormatReader> reader(formatManager.createReaderFor(file));
+
+    if (reader == nullptr || reader->sampleRate <= 0.0)
+        return 0.0;
+
+    return static_cast<double>(reader->lengthInSamples) / reader->sampleRate;
+}

@@ -24,6 +24,7 @@ target_sources(MusicPlayer
         Source/audio/PlayerEngine.cpp
         Source/library/Library.cpp
         Source/library/LibraryStore.cpp
+        Source/ui/Dialogs.cpp
         Source/ui/MainComponent.cpp
         Source/ui/PlaylistSidebar.cpp
         Source/ui/PlaylistView.cpp

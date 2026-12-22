@@ -31,6 +31,7 @@ bool LibraryStore::save(const Library& library) const
             trackObject->setProperty("path", track->path);
             trackObject->setProperty("title", track->title);
             trackObject->setProperty("artist", track->artist);
+            trackObject->setProperty("length", track->lengthInSeconds);
             trackList.add(juce::var(trackObject));
         }
 
@@ -71,7 +72,8 @@ Library LibraryStore::load() const
             for (const auto& trackValue : *trackList)
                 library.addTrack(index, { trackValue["path"].toString(),
                                           trackValue["title"].toString(),
-                                          trackValue["artist"].toString() });
+                                          trackValue["artist"].toString(),
+                                          static_cast<double>(trackValue["length"]) });
     }
 
     return library;

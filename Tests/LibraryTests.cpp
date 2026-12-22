@@ -13,8 +13,8 @@ public:
             Library library;
             const auto index = library.addPlaylist("Rock");
 
-            expect(library.addTrack(index, { "a.mp3", "Song A", "Artist" }));
-            expect(!library.addTrack(index, { "a.mp3", "Song A", "Artist" }));
+            expect(library.addTrack(index, { "a.mp3", "Song A", "Artist", 180.0 }));
+            expect(!library.addTrack(index, { "a.mp3", "Song A", "Artist", 180.0 }));
             expectEquals(static_cast<int>(library.getPlaylists()[0].trackPaths.size()), 1);
         }
 
@@ -25,7 +25,7 @@ public:
 
             Library library;
             const auto index = library.addPlaylist("Rock");
-            library.addTrack(index, { "a.mp3", "Song A", "Artist" });
+            library.addTrack(index, { "a.mp3", "Song A", "Artist", 180.0 });
 
             expect(store.save(library));
 
@@ -44,6 +44,37 @@ public:
 
             const LibraryStore store(temp.getFile());
             expect(store.load().getPlaylists().empty());
+        }
+
+        beginTest("Tracks can be moved and removed");
+        {
+            Library library;
+            const auto index = library.addPlaylist("Rock");
+
+            for (const auto* path : { "a.mp3", "b.mp3", "c.mp3" })
+                library.addTrack(index, { path, path, {}, 180.0 });
+
+            library.moveTrack(index, 0, 2);
+            expect(library.getPlaylists()[0].trackPaths == std::vector<juce::String>{ "b.mp3", "c.mp3", "a.mp3" });
+
+            library.removeTrack(index, 1);
+            expect(library.getPlaylists()[0].trackPaths == std::vector<juce::String>{ "b.mp3", "a.mp3" });
+
+            library.removeTrack(index, 99);
+            expectEquals(static_cast<int>(library.getPlaylists()[0].trackPaths.size()), 2);
+        }
+
+        beginTest("An edited title is visible in every playlist, and never empty");
+        {
+            Library library;
+            library.addTrack(library.addPlaylist("Rock"), { "a.mp3", "Song A", {}, 180.0 });
+            library.addTrack(library.addPlaylist("Gym"), { "a.mp3", "Song A", {}, 180.0 });
+
+            library.updateTrack("a.mp3", "New title", "New artist");
+            library.updateTrack("a.mp3", "   ", "New artist");
+
+            expectEquals(library.findTrack("a.mp3")->title, juce::String("New title"));
+            expectEquals(library.findTrack("a.mp3")->artist, juce::String("New artist"));
         }
     }
 };
