@@ -24,6 +24,7 @@ target_sources(MusicPlayer
         Source/audio/PlayerEngine.cpp
         Source/library/Library.cpp
         Source/library/LibraryStore.cpp
+        Source/library/PlayQueue.cpp
         Source/ui/Dialogs.cpp
         Source/ui/MainComponent.cpp
         Source/ui/PlaylistSidebar.cpp
@@ -47,7 +48,9 @@ target_sources(MusicPlayerTests
     PRIVATE
         Source/library/Library.cpp
         Source/library/LibraryStore.cpp
-        Tests/LibraryTests.cpp)
+        Source/library/PlayQueue.cpp
+        Tests/LibraryTests.cpp
+        Tests/PlayQueueTests.cpp)
 
 target_include_directories(MusicPlayerTests PRIVATE Source)
 

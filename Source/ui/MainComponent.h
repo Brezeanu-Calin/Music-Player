@@ -5,12 +5,14 @@
 #include "TransportBar.h"
 #include "audio/PlayerEngine.h"
 #include "library/LibraryStore.h"
+#include "library/PlayQueue.h"
 #include <juce_gui_basics/juce_gui_basics.h>
 
 class MainComponent final : public juce::Component
 {
 public:
     MainComponent();
+    ~MainComponent() override;
 
     void paint(juce::Graphics& g) override;
     void resized() override;
@@ -28,11 +30,30 @@ private:
     void removeTrack(int row);
     void moveTrack(int fromRow, int toRow);
     const Track* getTrack(int row) const;
+    std::vector<juce::String> getTrackPaths(int playlistIndex) const;
     void saveLibrary();
 
+    bool loadTrack(const juce::String& path);
+    void playNext();
+    void playPrevious();
+    void playAfterFinish();
+    void playFrom(std::optional<juce::String> path, std::function<std::optional<juce::String>()> getAnother);
+    void toggleShuffle();
+    void toggleRepeat(RepeatMode mode);
+    void refreshQueue();
+    void refreshTitle();
+
+    void restoreSession();
+    void saveSession();
+
+    juce::PropertiesFile settings;
     LibraryStore store{ LibraryStore::getDefaultFile() };
     Library library{ store.load() };
     int currentPlaylist = -1;
+
+    PlayQueue queue;
+    int playingPlaylist = -1;
+    juce::String playingPath;
 
     PlayerEngine engine;
 

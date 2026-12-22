@@ -36,6 +36,12 @@ void PlaylistView::showPlaylist(int newPlaylistIndex)
     refresh();
 }
 
+void PlaylistView::setPlayingPath(const juce::String& path)
+{
+    playingPath = path;
+    list.repaint();
+}
+
 void PlaylistView::refresh()
 {
     const auto* playlist = getPlaylist();
@@ -75,8 +81,13 @@ void PlaylistView::paintListBoxItem(int row, juce::Graphics& g, int width, int h
     g.drawText(juce::String(row + 1), area.removeFromLeft(36), juce::Justification::centredLeft);
     g.drawText(track->artist, area.removeFromRight(width / 3), juce::Justification::centredRight);
 
-    const auto exists = juce::File(track->path).existsAsFile();
-    g.setColour(exists ? juce::Colours::white : juce::Colours::dimgrey);
+    if (!juce::File(track->path).existsAsFile())
+        g.setColour(juce::Colours::dimgrey);
+    else if (track->path == playingPath)
+        g.setColour(juce::Colour(0xffff2e88));
+    else
+        g.setColour(juce::Colours::white);
+
     g.drawText(track->title, area, juce::Justification::centredLeft);
 }
 

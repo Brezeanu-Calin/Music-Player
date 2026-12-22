@@ -64,6 +64,18 @@ public:
             expectEquals(static_cast<int>(library.getPlaylists()[0].trackPaths.size()), 2);
         }
 
+        beginTest("Adding a track again fills in a missing length, but keeps the edited title");
+        {
+            Library library;
+            const auto index = library.addPlaylist("Rock");
+            library.addTrack(index, { "a.mp3", "Edited title", {}, 0.0 });
+            library.removeTrack(index, 0);
+            library.addTrack(index, { "a.mp3", "a", {}, 180.0 });
+
+            expectEquals(library.findTrack("a.mp3")->lengthInSeconds, 180.0);
+            expectEquals(library.findTrack("a.mp3")->title, juce::String("Edited title"));
+        }
+
         beginTest("An edited title is visible in every playlist, and never empty");
         {
             Library library;

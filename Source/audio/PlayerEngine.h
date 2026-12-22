@@ -21,8 +21,10 @@ public:
     double getLength() const;
 
     void setVolume(float newVolume);
+    float getVolume() const;
 
     std::function<void()> onStateChanged;
+    std::function<void()> onTrackFinished;
 
 private:
     void changeListenerCallback(juce::ChangeBroadcaster* source) override;

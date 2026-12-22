@@ -21,7 +21,12 @@ bool Library::addTrack(int playlistIndex, const Track& track)
         return false;
 
     paths.push_back(track.path);
-    tracks.insert({ track.path, track });
+
+    auto& savedTrack = tracks.insert({ track.path, track }).first->second;
+
+    if (savedTrack.lengthInSeconds <= 0.0)
+        savedTrack.lengthInSeconds = track.lengthInSeconds;
+
     return true;
 }
 

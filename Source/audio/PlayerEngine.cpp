@@ -73,10 +73,20 @@ void PlayerEngine::setVolume(float newVolume)
 	transport.setGain(newVolume);
 }
 
-void PlayerEngine::changeListenerCallback(juce::ChangeBroadcaster* source)
+float PlayerEngine::getVolume() const
 {
+	return transport.getGain();
+}
+
+void PlayerEngine::changeListenerCallback(juce::ChangeBroadcaster*)
+{
+	const auto finished = readerSource != nullptr && transport.hasStreamFinished();
+
 	if (onStateChanged != nullptr)
 		onStateChanged();
+
+	if (finished && onTrackFinished != nullptr)
+		onTrackFinished();
 }
 
 double PlayerEngine::readLength(const juce::File& file)

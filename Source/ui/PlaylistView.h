@@ -13,6 +13,7 @@ public:
     void resized() override;
     void refresh();
     void showPlaylist(int newPlaylistIndex);
+    void setPlayingPath(const juce::String& path);
 
     std::function<void(int)> onTrackChosen;
     std::function<void()> onAddClicked;
@@ -34,6 +35,7 @@ private:
 
     const Library& library;
     int playlistIndex = -1;
+    juce::String playingPath;
 
     juce::Label nameLabel;
     juce::ListBox list;
