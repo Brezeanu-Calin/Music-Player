@@ -1,7 +1,10 @@
 #pragma once
 
-#include "audio/PlayerEngine.h"
+#include "PlaylistSidebar.h"
+#include "PlaylistView.h"
 #include "TransportBar.h"
+#include "audio/PlayerEngine.h"
+#include "library/LibraryStore.h"
 #include <juce_gui_basics/juce_gui_basics.h>
 
 class MainComponent final : public juce::Component
@@ -11,21 +14,28 @@ public:
 
     void paint(juce::Graphics& g) override;
     void resized() override;
-	bool keyPressed(const juce::KeyPress& key) override;
+    bool keyPressed(const juce::KeyPress& key) override;
 
 private:
-	void chooseFile();
-	void openFile(const juce::File& file);
+    void showPlaylist(int playlistIndex);
+    void addPlaylist();
+    void chooseFiles();
+    void addFiles(const juce::Array<juce::File>& files);
+    void playTrack(int row);
+    void saveLibrary();
 
-	PlayerEngine engine;
-	TransportBar transportBar{ engine };
+    LibraryStore store{ LibraryStore::getDefaultFile() };
+    Library library{ store.load() };
+    int currentPlaylist = -1;
 
-	juce::TextButton openButton{ "Open MP3" };
-	juce::Label titleLabel;
+    PlayerEngine engine;
 
-	std::unique_ptr<juce::FileChooser> fileChooser;
+    PlaylistSidebar sidebar{ library };
+    PlaylistView playlistView{ library };
+    TransportBar transportBar{ engine };
+    juce::Label titleLabel;
 
-
+    std::unique_ptr<juce::FileChooser> fileChooser;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(MainComponent)
 };

@@ -22,7 +22,11 @@ target_sources(MusicPlayer
     PRIVATE
         Source/Main.cpp
         Source/audio/PlayerEngine.cpp
+        Source/library/Library.cpp
+        Source/library/LibraryStore.cpp
         Source/ui/MainComponent.cpp
+        Source/ui/PlaylistSidebar.cpp
+        Source/ui/PlaylistView.cpp
         Source/ui/TransportBar.cpp)
 
 target_include_directories(MusicPlayer PRIVATE Source)
@@ -32,6 +36,23 @@ target_link_libraries(MusicPlayer
         juce::juce_audio_devices
         juce::juce_audio_formats
         juce::juce_gui_basics
+    PUBLIC
+        juce::juce_recommended_config_flags
+        juce::juce_recommended_warning_flags)
+
+juce_add_console_app(MusicPlayerTests)
+
+target_sources(MusicPlayerTests
+    PRIVATE
+        Source/library/Library.cpp
+        Source/library/LibraryStore.cpp
+        Tests/LibraryTests.cpp)
+
+target_include_directories(MusicPlayerTests PRIVATE Source)
+
+target_link_libraries(MusicPlayerTests
+    PRIVATE
+        juce::juce_core
     PUBLIC
         juce::juce_recommended_config_flags
         juce::juce_recommended_warning_flags)
