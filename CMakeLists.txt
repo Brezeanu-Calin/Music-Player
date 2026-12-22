@@ -22,7 +22,8 @@ target_sources(MusicPlayer
     PRIVATE
         Source/Main.cpp
         Source/audio/PlayerEngine.cpp
-        Source/ui/MainComponent.cpp)
+        Source/ui/MainComponent.cpp
+        Source/ui/TransportBar.cpp)
 
 target_include_directories(MusicPlayer PRIVATE Source)
 

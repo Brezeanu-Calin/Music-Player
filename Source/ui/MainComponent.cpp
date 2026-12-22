@@ -1,5 +1,6 @@
 #include "MainComponent.h"
 
+
 MainComponent::MainComponent()
 {
 	addAndMakeVisible(openButton);
@@ -13,8 +14,26 @@ MainComponent::MainComponent()
 	titleLabel.setColour(juce::Label::textColourId, juce::Colour(0xff00e5ff));
 
 	openButton.onClick = [this] {chooseFile(); };
+
+	addAndMakeVisible(transportBar);
+	engine.onStateChanged = [this] { transportBar.refresh(); };
 	
+	setWantsKeyboardFocus(true);
+
 	setSize(900, 600);
+}
+
+bool MainComponent::keyPressed(const juce::KeyPress& key)
+{
+	if (key == juce::KeyPress(' ')) // Spacebar
+	{
+		if (engine.isPlaying())
+			engine.pause();
+		else
+			engine.play();
+		return true;
+	}
+	return false;
 }
 
 void MainComponent::chooseFile()
@@ -47,6 +66,7 @@ void MainComponent::openFile(const juce::File& file)
 	{
 		titleLabel.setText("Failed to load file" + file.getFileName(), juce::dontSendNotification);
 	}
+	transportBar.refresh();
 }
 
 void MainComponent::paint(juce::Graphics& g)
@@ -59,6 +79,8 @@ void MainComponent::paint(juce::Graphics& g)
 void MainComponent::resized()
 {
 	auto area = getLocalBounds();
+
+	transportBar.setBounds(area.removeFromBottom(64));
 
 	openButton.setBounds(area.removeFromTop(60).reduced(12).removeFromLeft(120));
 	titleLabel.setBounds(area);
