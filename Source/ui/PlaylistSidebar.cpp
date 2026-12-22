@@ -1,4 +1,5 @@
 #include "PlaylistSidebar.h"
+#include "Theme.h"
 
 PlaylistSidebar::PlaylistSidebar(const Library& libraryToShow)
     : library(libraryToShow)
@@ -38,9 +39,12 @@ void PlaylistSidebar::paintListBoxItem(int row, juce::Graphics& g, int width, in
         return;
 
     if (selected)
-        g.fillAll(juce::Colour(0xff16324a));
+    {
+        g.setColour(Theme::accent.withAlpha(0.12f));
+        g.fillRoundedRectangle(juce::Rectangle<int>(width, height).toFloat().reduced(2.0f), 6.0f);
+    }
 
-    g.setColour(selected ? juce::Colour(0xff00e5ff) : juce::Colours::lightgrey);
+    g.setColour(selected ? Theme::accent : Theme::text);
     g.setFont(juce::FontOptions(16.0f));
     g.drawText(library.getPlaylists()[static_cast<size_t>(row)].name,
                12, 0, width - 24, height, juce::Justification::centredLeft);

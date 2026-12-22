@@ -63,6 +63,7 @@ private:
     EqualiserView equaliserView{ engine };
     TransportBar transportBar{ engine };
     juce::Label titleLabel;
+    juce::TooltipWindow tooltips{ this };
 
     std::unique_ptr<juce::FileChooser> fileChooser;
 

@@ -32,7 +32,9 @@ target_sources(MusicPlayer
         Source/ui/Dialogs.cpp
         Source/ui/EqGraph.cpp
         Source/ui/EqualiserView.cpp
+        Source/ui/IconButton.cpp
         Source/ui/MainComponent.cpp
+        Source/ui/NeonLookAndFeel.cpp
         Source/ui/PlaylistSidebar.cpp
         Source/ui/PlaylistView.cpp
         Source/ui/TransportBar.cpp)

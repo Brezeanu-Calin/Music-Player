@@ -1,5 +1,6 @@
 #include "PlaylistView.h"
 #include "FormatTime.h"
+#include "Theme.h"
 
 PlaylistView::PlaylistView(const Library& libraryToShow)
     : library(libraryToShow)
@@ -70,23 +71,37 @@ void PlaylistView::paintListBoxItem(int row, juce::Graphics& g, int width, int h
     if (track == nullptr)
         return;
 
+    const auto isPlaying = track->path == playingPath;
+    const auto rowArea = juce::Rectangle<int>(width, height).toFloat().reduced(2.0f);
+
     if (selected)
-        g.fillAll(juce::Colour(0xff16324a));
+    {
+        g.setColour(Theme::accent.withAlpha(0.10f));
+        g.fillRoundedRectangle(rowArea, 6.0f);
+    }
+
+    if (isPlaying)
+    {
+        g.setColour(Theme::active.withAlpha(0.12f));
+        g.fillRoundedRectangle(rowArea, 6.0f);
+        g.setColour(Theme::active);
+        g.fillRoundedRectangle(rowArea.withWidth(3.0f), 1.5f);
+    }
 
     auto area = juce::Rectangle<int>(width, height).reduced(12, 0);
 
     g.setFont(juce::FontOptions(16.0f));
-    g.setColour(juce::Colours::grey);
+    g.setColour(Theme::dimText);
     g.drawText(formatTime(track->lengthInSeconds), area.removeFromRight(60), juce::Justification::centredRight);
     g.drawText(juce::String(row + 1), area.removeFromLeft(36), juce::Justification::centredLeft);
     g.drawText(track->artist, area.removeFromRight(width / 3), juce::Justification::centredRight);
 
     if (!juce::File(track->path).existsAsFile())
-        g.setColour(juce::Colours::dimgrey);
-    else if (track->path == playingPath)
-        g.setColour(juce::Colour(0xffff2e88));
+        g.setColour(Theme::dimText.withAlpha(0.5f));
+    else if (isPlaying)
+        g.setColour(Theme::active);
     else
-        g.setColour(juce::Colours::white);
+        g.setColour(Theme::text);
 
     g.drawText(track->title, area, juce::Justification::centredLeft);
 }

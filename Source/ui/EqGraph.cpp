@@ -1,4 +1,5 @@
 #include "EqGraph.h"
+#include "Theme.h"
 
 #include <cmath>
 
@@ -63,10 +64,12 @@ void EqGraph::updateCurve()
 
 void EqGraph::paint(juce::Graphics& g)
 {
-    g.fillAll(juce::Colour(0xff10121c));
+    g.setColour(Theme::background);
+    g.fillRoundedRectangle(getLocalBounds().toFloat(), 6.0f);
 
     const auto barWidth = static_cast<float>(getWidth()) / SpectrumAnalyser::numBars;
-    g.setColour(juce::Colour(0xffff2e88).withAlpha(0.45f));
+    g.setGradientFill(juce::ColourGradient::vertical(Theme::active, 0.0f, Theme::active.withAlpha(0.15f),
+                                                     static_cast<float>(getHeight())));
 
     for (size_t i = 0; i < bars.size(); ++i)
     {
@@ -82,15 +85,111 @@ void EqGraph::paint(juce::Graphics& g)
         const auto x = static_cast<int>(getX(frequency));
         const auto text = frequency < 1000 ? juce::String(frequency) : juce::String(frequency / 1000) + "k";
 
-        g.setColour(juce::Colours::white.withAlpha(0.12f));
+        g.setColour(Theme::outline);
         g.drawVerticalLine(x, 0.0f, static_cast<float>(getHeight()));
-        g.setColour(juce::Colours::grey);
+        g.setColour(Theme::dimText);
         g.drawText(text, x + 4, getHeight() - 18, 40, 16, juce::Justification::centredLeft);
     }
 
-    g.setColour(juce::Colours::white.withAlpha(0.12f));
+    g.setColour(Theme::outline);
     g.drawHorizontalLine(static_cast<int>(getY(0.0)), 0.0f, static_cast<float>(getWidth()));
 
-    g.setColour(juce::Colour(0xff00e5ff));
-    g.strokePath(curve, juce::PathStrokeType(2.0f));
+    Theme::drawGlowingLine(g, curve, settings.enabled ? Theme::accent : Theme::dimText, 2.0f);
+    drawBands(g);
+}
+
+void EqGraph::drawBands(juce::Graphics& g) const
+{
+    for (size_t i = 0; i < settings.bands.size(); ++i)
+    {
+        const auto isSelected = static_cast<int>(i) == selectedBand;
+        const auto size = isSelected ? 24.0f : 20.0f;
+        const auto circle = juce::Rectangle<float>(size, size).withCentre(getBandPoint(settings.bands[i]));
+
+        g.setColour(isSelected ? Theme::accent : Theme::raised);
+        g.fillEllipse(circle);
+        g.setColour(settings.enabled ? Theme::accent : Theme::dimText);
+        g.drawEllipse(circle, 1.5f);
+
+        g.setColour(isSelected ? Theme::background : Theme::text);
+        g.setFont(juce::FontOptions(13.0f, juce::Font::bold));
+        g.drawText(juce::String(i + 1), circle, juce::Justification::centred);
+    }
+}
+
+juce::Point<float> EqGraph::getBandPoint(const EqBand& band) const
+{
+    return { getX(band.frequency), getY(band.gain) };
+}
+
+int EqGraph::findBand(juce::Point<float> position) const
+{
+    int closestBand = -1;
+    float closestDistance = 18.0f;
+
+    for (size_t i = 0; i < settings.bands.size(); ++i)
+    {
+        const auto distance = position.getDistanceFrom(getBandPoint(settings.bands[i]));
+
+        if (distance < closestDistance)
+        {
+            closestDistance = distance;
+            closestBand = static_cast<int>(i);
+        }
+    }
+
+    return closestBand;
+}
+
+void EqGraph::selectBand(int band)
+{
+    selectedBand = band;
+    setMouseCursor(band >= 0 ? juce::MouseCursor::PointingHandCursor : juce::MouseCursor::NormalCursor);
+}
+
+void EqGraph::mouseMove(const juce::MouseEvent& event)
+{
+    selectBand(findBand(event.position));
+}
+
+void EqGraph::mouseExit(const juce::MouseEvent&)
+{
+    selectBand(-1);
+}
+
+void EqGraph::mouseDrag(const juce::MouseEvent& event)
+{
+    if (selectedBand < 0)
+        return;
+
+    const auto x = static_cast<double>(event.position.x) / juce::jmax(1, getWidth());
+    const auto y = static_cast<double>(event.position.y) / juce::jmax(1, getHeight());
+    const auto frequency = lowestFrequency * std::pow(highestFrequency / lowestFrequency, juce::jlimit(0.0, 1.0, x));
+    const auto gain = juce::jmap(y, visibleDecibels, -visibleDecibels);
+
+    auto& band = settings.bands[static_cast<size_t>(selectedBand)];
+    band.frequency = static_cast<float>(std::round(frequency));
+    band.gain = juce::jlimit(-EqSettings::maxGain, EqSettings::maxGain,
+                             static_cast<float>(std::round(gain * 10.0) / 10.0));
+    onSettingsChanged(settings);
+}
+
+void EqGraph::mouseDoubleClick(const juce::MouseEvent&)
+{
+    if (selectedBand < 0)
+        return;
+
+    settings.bands[static_cast<size_t>(selectedBand)].gain = 0.0f;
+    onSettingsChanged(settings);
+}
+
+void EqGraph::mouseWheelMove(const juce::MouseEvent&, const juce::MouseWheelDetails& wheel)
+{
+    if (selectedBand < 0)
+        return;
+
+    auto& q = settings.bands[static_cast<size_t>(selectedBand)].q;
+    const auto step = wheel.deltaY > 0.0f ? 0.1f : -0.1f;
+    q = juce::jlimit(0.3f, 8.0f, std::round((q + step) * 10.0f) / 10.0f);
+    onSettingsChanged(settings);
 }

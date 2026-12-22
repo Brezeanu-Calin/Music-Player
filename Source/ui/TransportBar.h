@@ -1,6 +1,7 @@
 #pragma once
 
 #include <juce_gui_basics/juce_gui_basics.h>
+#include "IconButton.h"
 #include "audio/PlayerEngine.h"
 #include "library/PlayQueue.h"
 
@@ -25,16 +26,18 @@ private:
 
     PlayerEngine& engine;
 
-    juce::TextButton previousButton{ "Prev" };
-    juce::TextButton playButton{ "Play" };
-    juce::TextButton nextButton{ "Next" };
-    juce::TextButton shuffleButton{ "Shuffle" };
-    juce::TextButton repeatAllButton{ "Repeat playlist" };
-    juce::TextButton repeatOneButton{ "Repeat song" };
+    IconButton previousButton{ "Previous", Icon::previous };
+    IconButton playButton{ "Play or pause", Icon::play };
+    IconButton nextButton{ "Next", Icon::next };
+    IconButton shuffleButton{ "Shuffle", Icon::shuffle };
+    IconButton repeatAllButton{ "Repeat playlist", Icon::repeat };
+    IconButton repeatOneButton{ "Repeat current song", Icon::repeat };
 
     juce::Slider positionSlider{ juce::Slider::LinearHorizontal, juce::Slider::NoTextBox };
     juce::Slider volumeSlider{ juce::Slider::LinearHorizontal, juce::Slider::NoTextBox };
-    juce::Label timeLabel;
+    juce::Label positionLabel;
+    juce::Label lengthLabel;
+    juce::Label volumeLabel;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(TransportBar)
 };

@@ -1,5 +1,6 @@
 #include "MainComponent.h"
 #include "Dialogs.h"
+#include "Theme.h"
 
 #include <algorithm>
 
@@ -18,12 +19,12 @@ MainComponent::MainComponent()
     addAndMakeVisible(sidebar);
     addAndMakeVisible(playlistView);
     addAndMakeVisible(equaliserView);
-    addAndMakeVisible(titleLabel);
     addAndMakeVisible(transportBar);
+    addAndMakeVisible(titleLabel);
 
     titleLabel.setText("No file loaded", juce::dontSendNotification);
     titleLabel.setFont(juce::FontOptions(18.0f));
-    titleLabel.setColour(juce::Label::textColourId, juce::Colour(0xff00e5ff));
+    titleLabel.setColour(juce::Label::textColourId, Theme::accent);
 
     sidebar.onPlaylistSelected = [this](int index) { showPlaylist(index); };
     sidebar.onAddClicked = [this] { addPlaylist(); };
@@ -254,16 +255,21 @@ bool MainComponent::keyPressed(const juce::KeyPress& key)
 
 void MainComponent::paint(juce::Graphics& g)
 {
-    g.fillAll(juce::Colour(0xff0a0b12));
+    g.fillAll(Theme::background);
+
+    Theme::drawPanel(g, sidebar.getBounds().reduced(4));
+    Theme::drawPanel(g, playlistView.getBounds().reduced(4));
+    Theme::drawPanel(g, equaliserView.getBounds().reduced(4));
 }
 
 void MainComponent::resized()
 {
     auto area = getLocalBounds();
 
-    transportBar.setBounds(area.removeFromBottom(64));
-    titleLabel.setBounds(area.removeFromBottom(32).reduced(12, 0));
-    equaliserView.setBounds(area.removeFromBottom(270));
+    const auto transportArea = area.removeFromBottom(92);
+    transportBar.setBounds(transportArea);
+    titleLabel.setBounds(transportArea.withTrimmedTop(28).withWidth(getWidth() / 2 - 144).reduced(12, 0));
+    equaliserView.setBounds(area.removeFromBottom(316));
     sidebar.setBounds(area.removeFromLeft(220));
     playlistView.setBounds(area);
 }

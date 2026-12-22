@@ -1,14 +1,17 @@
 #include "ui/MainComponent.h"
+#include "ui/NeonLookAndFeel.h"
+#include "ui/Theme.h"
 
 class MainWindow final : public juce::DocumentWindow
 {
 public:
     explicit MainWindow(const juce::String& name)
-        : DocumentWindow(name, juce::Colours::black, DocumentWindow::allButtons)
+        : DocumentWindow(name, Theme::background, DocumentWindow::allButtons)
     {
         setUsingNativeTitleBar(true);
         setContentOwned(new MainComponent(), true);
         setResizable(true, true);
+        setResizeLimits(860, 620, 4000, 3000);
         centreWithSize(getWidth(), getHeight());
         setVisible(true);
     }
@@ -30,16 +33,19 @@ public:
 
     void initialise(const juce::String&) override
     {
+        juce::LookAndFeel::setDefaultLookAndFeel(&lookAndFeel);
         mainWindow = std::make_unique<MainWindow>(getApplicationName());
     }
 
     void shutdown() override
     {
         mainWindow.reset();
+        juce::LookAndFeel::setDefaultLookAndFeel(nullptr);
     }
 
 private:
+    NeonLookAndFeel lookAndFeel;
     std::unique_ptr<MainWindow> mainWindow;
 };
 
-START_JUCE_APPLICATION(MusicPlayerApplication)
+START_JUCE_APPLICATION(MusicPlayerApplication)

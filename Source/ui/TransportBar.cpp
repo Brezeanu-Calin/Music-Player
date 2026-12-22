@@ -1,19 +1,29 @@
 #include "TransportBar.h"
 #include "FormatTime.h"
+#include "Theme.h"
 
 TransportBar::TransportBar(PlayerEngine& playerEngine)
     : engine(playerEngine)
 {
+    playButton.setProminent(true);
+    repeatOneButton.setBadge("1");
+
     for (auto* button : { &previousButton, &playButton, &nextButton,
                           &shuffleButton, &repeatAllButton, &repeatOneButton })
         addAndMakeVisible(button);
 
-    for (auto* button : { &shuffleButton, &repeatAllButton, &repeatOneButton })
-        button->setColour(juce::TextButton::textColourOnId, juce::Colour(0xff00e5ff));
-
     addAndMakeVisible(positionSlider);
     addAndMakeVisible(volumeSlider);
-    addAndMakeVisible(timeLabel);
+
+    for (auto* label : { &positionLabel, &lengthLabel, &volumeLabel })
+    {
+        addAndMakeVisible(label);
+        label->setColour(juce::Label::textColourId, Theme::dimText);
+    }
+
+    positionLabel.setJustificationType(juce::Justification::centredRight);
+    volumeLabel.setJustificationType(juce::Justification::centredRight);
+    volumeLabel.setText("Volume", juce::dontSendNotification);
 
     playButton.onClick = [this]
         {
@@ -43,7 +53,7 @@ void TransportBar::refresh()
 {
     const auto length = engine.getLength();
 
-    playButton.setButtonText(engine.isPlaying() ? "Pause" : "Play");
+    playButton.setIcon(engine.isPlaying() ? Icon::pause : Icon::play);
     playButton.setEnabled(length > 0.0);
     positionSlider.setEnabled(length > 0.0);
     positionSlider.setRange(0.0, juce::jmax(length, 0.1));
@@ -66,27 +76,28 @@ void TransportBar::timerCallback()
     if (!positionSlider.isMouseButtonDown())
         positionSlider.setValue(engine.getPosition(), juce::dontSendNotification);
 
-    timeLabel.setText(formatTime(positionSlider.getValue()) + " / " + formatTime(engine.getLength()),
-        juce::dontSendNotification);
+    positionLabel.setText(formatTime(positionSlider.getValue()), juce::dontSendNotification);
+    lengthLabel.setText(formatTime(engine.getLength()), juce::dontSendNotification);
 }
 
 void TransportBar::resized()
 {
-    auto area = getLocalBounds().reduced(12);
+    auto area = getLocalBounds().reduced(12, 4);
 
-    previousButton.setBounds(area.removeFromLeft(56));
-    area.removeFromLeft(6);
-    playButton.setBounds(area.removeFromLeft(72));
-    area.removeFromLeft(6);
-    nextButton.setBounds(area.removeFromLeft(56));
-    area.removeFromLeft(18);
-    shuffleButton.setBounds(area.removeFromLeft(72));
-    area.removeFromLeft(6);
-    repeatAllButton.setBounds(area.removeFromLeft(110));
-    area.removeFromLeft(6);
-    repeatOneButton.setBounds(area.removeFromLeft(96));
+    auto timeRow = area.removeFromTop(24);
+    positionLabel.setBounds(timeRow.removeFromLeft(56));
+    lengthLabel.setBounds(timeRow.removeFromRight(56));
+    positionSlider.setBounds(timeRow);
 
-    volumeSlider.setBounds(area.removeFromRight(130));
-    timeLabel.setBounds(area.removeFromRight(100));
-    positionSlider.setBounds(area.reduced(12, 0));
+    auto buttons = area.withSizeKeepingCentre(360, area.getHeight());
+    buttons.removeFromLeft(48);
+    shuffleButton.setBounds(buttons.removeFromLeft(48));
+    previousButton.setBounds(buttons.removeFromLeft(48));
+    playButton.setBounds(buttons.removeFromLeft(72));
+    nextButton.setBounds(buttons.removeFromLeft(48));
+    repeatAllButton.setBounds(buttons.removeFromLeft(48));
+    repeatOneButton.setBounds(buttons);
+
+    volumeSlider.setBounds(area.removeFromRight(150));
+    volumeLabel.setBounds(area.removeFromRight(70));
 }
