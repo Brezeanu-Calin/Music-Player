@@ -1,6 +1,6 @@
 # Music Player
 
-A desktop MP3 player for Windows with playlists, a parametric equaliser and a live spectrum, written in C++17 with JUCE.
+A desktop MP3 player for Windows with playlists, a parametric equaliser and a live spectrum, written in C++ with JUCE.
 
 ![Music Player](docs/screenshot.png)
 
@@ -13,11 +13,20 @@ A desktop MP3 player for Windows with playlists, a parametric equaliser and a li
 - **Live spectrum** drawn behind the equaliser curve
 - **Session restore:** playlists, volume, equaliser, playback modes and last track come back at the next start
 
-## Download
+## Open in Visual Studio
 
-Get `Music.Player.exe` from the [latest release](https://github.com/Brezeanu-Calin/Music-Player/releases/latest) and run it. There is nothing to install. The app starts with an empty playlist, so bring your own MP3 files.
+You need Windows and Visual Studio with the "Desktop development with C++" workload, which includes CMake. JUCE does not have to be installed.
 
-The file is not signed, so Windows may ask you to confirm: choose "More info", then "Run anyway".
+1. In the Visual Studio start window, choose **Clone a repository**, paste `https://github.com/Brezeanu-Calin/Music-Player.git` and press **Clone**. If you already have the project on disk, choose **Open a local folder** and pick the folder that contains `CMakeLists.txt`.
+2. Wait for `CMake generation finished` in the **Output** window. The first time takes a few minutes and needs an internet connection, because CMake downloads JUCE. If nothing starts, open `CMakeLists.txt` and press **Ctrl+S**.
+3. In the **Select Startup Item** list next to the green arrow, choose **Music Player.exe**.
+4. Press **F5** to build and run. The first build is the slowest, because it also compiles JUCE.
+
+To run the unit tests, choose **MusicPlayerTests.exe** in the same list.
+
+If CMake reports an error, use **Project > Delete Cache and Reconfigure**.
+
+The app starts with an empty playlist, so bring your own MP3 files.
 
 ## How to use it
 
@@ -39,9 +48,9 @@ A greyed-out song means its file was moved or deleted. The player skips it.
 
 | | |
 |---|---|
-| Language | C++17 |
+| Language | C++ |
 | Framework | JUCE 9.0.7, downloaded by CMake at a fixed version |
-| Build | CMake 3.22 or newer, Visual Studio 2022, 64-bit |
+| Build | CMake 3.22 or newer, Visual Studio, 64-bit |
 | Tests | 18 unit tests with `juce::UnitTest` |
 | Saved data | `%APPDATA%\Music Player`: `library.json` for playlists, `Music Player.settings` for the session |
 
@@ -88,14 +97,14 @@ The sound card asks for a new block of samples every few milliseconds, and a lat
 
 The play order is shuffled once and then followed to the end, so every track plays once before any repeats. A new round never starts with the track that just ended.
 
-## Build
+## Build from the command line
 
-You need Visual Studio 2022 with "Desktop development with C++", and Git. In "Developer PowerShell for VS 2022":
+This makes an optimised Release build. In "Developer PowerShell for Visual Studio", with Git installed:
 
 ```
 git clone https://github.com/Brezeanu-Calin/Music-Player.git
 cd Music-Player
-cmake -S . -B out/release -G "Visual Studio 17 2022" -A x64
+cmake -S . -B out/release -A x64
 cmake --build out/release --config Release
 ```
 
