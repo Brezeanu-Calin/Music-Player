@@ -21,12 +21,15 @@ juce_add_gui_app(MusicPlayer
 target_sources(MusicPlayer
     PRIVATE
         Source/Main.cpp
+        Source/audio/PlayerEngine.cpp
         Source/ui/MainComponent.cpp)
 
 target_include_directories(MusicPlayer PRIVATE Source)
 
 target_link_libraries(MusicPlayer
     PRIVATE
+        juce::juce_audio_devices
+        juce::juce_audio_formats
         juce::juce_gui_basics
     PUBLIC
         juce::juce_recommended_config_flags
